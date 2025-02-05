@@ -1,0 +1,3 @@
+[config]
+SCM_DO_BUILD_DURING_DEPLOYMENT=true
+command = cd jkas-backend && npm install && npm start

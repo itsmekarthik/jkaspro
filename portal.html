@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JKAS Media Portal</title>
+  <link href="assets/css/portal.css" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>JKAS Media</h1>
+  </header>
+
+  <div class="container">
+    <!-- Navigation Menu -->
+    <nav class="sidebar">
+      <ul>
+        <li class="menu-item dark-grey">
+          <a href="#upload">Upload</a>
+        </li>
+        <li class="menu-item light-grey expandable">
+          <div class="menu-header">
+            <span>Uploaded</span>
+            <span class="arrow">▼</span>
+          </div>
+          <ul class="submenu">
+            <li class="submenu-item"><a href="#uploaded-articles">Article/News</a></li>
+            <li class="submenu-item"><a href="#uploaded-pictures">Pictures</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <div id="upload" class="form-section">
+        <h2>Upload Content</h2>
+        <label for="content-type">Choose Content Type:</label>
+        <select id="content-type">
+          <option value="article">Article/News</option>
+          <option value="picture">Pictures</option>
+        </select>
+
+        <div id="article-form" class="upload-form">
+          <label for="publish-date">Select Publish Date:</label>
+          <input type="date" id="publish-date" required>
+
+          <label for="article-content">Write or Attach Your Article:</label>
+          <textarea id="article-content" placeholder="Type your article here..." rows="5"></textarea>
+          <input type="file" id="attach-file" accept=".pdf, .txt">
+
+          <button id="publish-article">Publish</button>
+        </div>
+
+        <div id="picture-form" class="upload-form" style="display:none;">
+          <label for="upload-picture">Upload Picture:</label>
+          <input type="file" id="upload-picture" accept="image/*">
+          <button id="publish-picture">Publish</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.querySelector('.expandable .menu-header').addEventListener('click', function () {
+      const submenu = document.querySelector('.submenu');
+      const arrow = document.querySelector('.expandable .arrow');
+
+      if (submenu.style.display === 'block') {
+        submenu.style.display = 'none';
+        arrow.textContent = '▼';
+      } else {
+        submenu.style.display = 'block';
+        arrow.textContent = '▲';
+      }
+    });
+
+    document.getElementById('content-type').addEventListener('change', function () {
+      const articleForm = document.getElementById('article-form');
+      const pictureForm = document.getElementById('picture-form');
+      if (this.value === 'article') {
+        articleForm.style.display = 'block';
+        pictureForm.style.display = 'none';
+      } else {
+        articleForm.style.display = 'none';
+        pictureForm.style.display = 'block';
+      }
+    });
+
+    document.getElementById('publish-article').addEventListener('click', function () {
+      const publishDate = document.getElementById('publish-date').value;
+      const content = document.getElementById('article-content').value;
+      const file = document.getElementById('attach-file').files[0];
+
+      if (!publishDate || (!content && !file)) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      // Simulate publishing
+      alert('Article Published Successfully!');
+    });
+
+    document.getElementById('publish-picture').addEventListener('click', function () {
+      const file = document.getElementById('upload-picture').files[0];
+
+      if (!file) {
+        alert('Please upload a picture.');
+        return;
+      }
+
+      // Simulate publishing
+      alert('Picture Published Successfully!');
+    });
+  </script>
+</body>
+</html>
