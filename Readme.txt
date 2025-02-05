@@ -1,4 +1,4 @@
-Thanks for downloading this template!
+Thanks for downloading this template!e
 
 Template Name: Squadfree
 Template URL: https://bootstrapmade.com/squadfree-free-bootstrap-template-creative/
