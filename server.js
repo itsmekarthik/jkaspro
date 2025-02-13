@@ -11,7 +11,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname))); // Serve static files
 
-// Root redirect to starter-page.html
+// Root redirect to index-page.html
 app.get('/', (req, res) => {
     res.redirect('/index.html');
 });
