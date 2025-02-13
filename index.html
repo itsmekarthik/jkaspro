@@ -26,23 +26,88 @@
 
   <!-- Main CSS File -->
   <link href="assets/css/main.css" rel="stylesheet">
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script>
+  
+  <!-- Additional CSS for custom styling -->
+  <style>
+    .header {
+      background-color: #273f49 !important;
+    }
+    .form-section {
+      background-color: #f8f9fa;
+      border-left: 4px solid #67b0d1;
+      padding: 15px 20px;
+      margin-bottom: 25px;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
 
-  <!-- =======================================================
-  * Template Name: Squadfree
-  * Template URL: https://bootstrapmade.com/squadfree-free-bootstrap-template-creative/
-  * Updated: Aug 07 2024 with Bootstrap v5.3.3
-  * Author: BootstrapMade.com
-  * License: https://bootstrapmade.com/license/
-  ======================================================== -->
+    .form-section-title {
+      color: #2f4d5a;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e9ecef;
+    }
+
+    .form-section-content {
+      padding: 10px 0;
+    }
+
+    .image-upload-container {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+    
+    .image-upload-box {
+      flex: 1;
+      margin: 0 10px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    
+    .image-upload-box h4 {
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    
+    .preview-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .preview-images img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    
+    #map {
+      height: 300px;
+      width: 100%;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    
+    .disabled-textbox {
+      background-color: #e9ecef;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 
 <body class="index-page">
 
-  <header id="header" class="header d-flex align-items-center fixed-top">
+  <header id="header" class="header d-flex align-items-center">
     <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
       <a href="index.html" class="logo d-flex align-items-center">
-        <!-- Uncomment the line below if you also wish to use an image logo -->
         <img src="assets/img/" alt="">
         <img src="assets/img/jkas logo.png" alt="">
         <h3 class="sitename" style="color: white;">INTEGRATED WASTE MANAGEMENT KUALA LUMPUR</h3>
@@ -52,48 +117,19 @@
         <ul>
           <li><a href="#hero" class="active">UTAMA</a></li>
           <li class="dropdown">
-            <a href="#"><span>PENGGUNA</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <a href="#"><span>MTB</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="#services">Orang Awam</a></li>
-              <li><a href="https://iwastekl.dbkl.gov.my/ms/agency">Agensi</a></li>
-              <li><a href="https://iwastekl.dbkl.gov.my/ms/dbkl/adminregister">JKAS DBKL</a></li>
+              <li><a href="starter-page.html">Borang Kerja</a></li>
             </ul>
           </li>
-          <li><a href="#services">PENGUMUMAN</a></li>
           <li class="dropdown">
-            <a href="#"><span>MANUAL</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <a href="#"><span>MTK</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li class="dropdown">
-                <a href="#"><span>Panduan Permohonan</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-                <ul>
-                  <li><a href="assets/pdf/CARTAALIRSERAHANKAWASAN.pdf" target="_blank">Carta Aliran Proses</a></li>
-                  <li><a href="assets/pdf/ManualPengguna.pdf" target="_blank">Senarai Semak Dokumen</a></li>
-                </ul>
+                <a href="starterpage2.html"><span>Borang Kerja</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
               </li>
-              <li><a href="assets/pdf/JKASManualPengguna.pdf" target="_blank">Kawasan Perkhidmatan Kutipan</a></li>
             </ul>
           </li>
-          <li><a href="#portfolio">GALERI</a></li>
-          <!--
-          <li class="dropdown"><a href="#"><span>Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="#">Dropdown 1</a></li>
-              <li class="dropdown"><a href="#"><span>Deep Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-                <ul>
-                  <li><a href="#">Deep Dropdown 1</a></li>
-                  <li><a href="#">Deep Dropdown 2</a></li>
-                  <li><a href="#">Deep Dropdown 3</a></li>
-                  <li><a href="#">Deep Dropdown 4</a></li>
-                  <li><a href="#">Deep Dropdown 5</a></li>
-                </ul>
-              </li>
-              <li><a href="#">Dropdown 2</a></li>
-              <li><a href="#">Dropdown 3</a></li>
-              <li><a href="#">Dropdown 4</a></li>
-            </ul>
-          </li>
-          <li><a href="#contact">Contact</a></li>
-        -->
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
@@ -102,378 +138,203 @@
   </header>
 
   <main class="main">
+    <!-- Hero Section remains the same -->
 
-    <!-- Hero Section -->
-    <section id="hero" class="hero section accent-background">
-
-      <div class="video-container" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden;">
-        <video autoplay muted loop playsinline style="min-width: 100%; min-height: 100%; object-fit: cover;">
-          <source src="assets/img/Building1.mp4" type="video/mp4">
-        </video>
-      </div>
-    
-      <div class="container text-center" data-aos="fade-up" data-aos-delay="100" style="position: relative; z-index: 2;">
-        <p>Selamat Datang Ke Portal Rasmi</p>
-        <h1>INTEGRATED WASTE MANAGEMENT KUALA LUMPUR</h1>
-        <a href="#about" class="btn-scroll" title="Scroll Down"><i class="bi bi-chevron-down"></i></a>
-      </div>
-
-    </section><!-- /Hero Section -->
-
-    <!-- Services Section -->
-    <section id="services" class="services section">
-
-      <!-- Section Title -->
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Orang Awam</h2>
-        <p>Silih pilih perkhidmatan anda</p>
-      </div><!-- End Section Title -->
-
+    <!-- Contact Form Section -->
+    <section id="contact" class="contact section">
       <div class="container">
-
-        <div class="row gy-4">
-
-          <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-activity icon"></i></div>
-              <h4><a href="https://iwastekl.dbkl.gov.my/ms/public/serviceLogin" class="stretched-link">SENARAI KAWASAN PERKHIDMATAN</a></h4>
-              <p>Senarai kawasan yang diberi perkhidmatan di bawah seliaan DBKL</p>
-            </div>
-          </div><!-- End Service Item -->
-
-          <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-bounding-box-circles icon"></i></div>
-              <h4><a href="https://www.swcorp.gov.my" class="stretched-link">JADUAL</a></h4>
-              <p>Anda akan disambungkan ke laman web rasmi SWCorp Malaysia</p>
-            </div>
-          </div><!-- End Service Item -->
-
-          <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-calendar4-week icon"></i></div>
-              <h4><a href="https://iwastekl.dbkl.gov.my/ms/publicLogin" class="stretched-link">PERMOHONAN PERKHIDMATAN DAN SEMAKAN</a></h4>
-              <p>Bermula tahun 2011, semua perkhidmatan kutipan sisa pepejal dan pembersihan awam telah diserahkan kepada SWCorp berdasarkan Akta Pengurusan Sisa Pepejal dan Pembersihan Awam 2007 (Akta 672)</p>
-            </div>
-          </div><!-- End Service Item -->
-
-          <div class="col-xl-3 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="400">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-broadcast icon"></i></div>
-              <h4><a href="" class="stretched-link">ADUAN AWAM</a></h4>
-              <p>Sila klik di sini jika ada aduan yang berkenaan</p>
-          
-              <div class="additional-links mt-3" style="position: relative; z-index: 2;">
-                <a href="https://www.swcorp.gov.my" class="custom-btn d-block mb-2">SISPAA</a>
-                <a href="https://adukl.dbkl.gov.my/" class="custom-btn d-block mb-2">ADU@KL</a>
-              </div> 
-            </div>
-          </div><!-- End Service Item -->
+        <div class="section-title">
+          <h2>LAPORAN KERJA SEKSYEN KAWAL SELIA</h2>
         </div>
 
+        <div class="row justify-content-center">
+          <div class="col-lg-10">
+            <form action="#" method="post" class="php-email-form" enctype="multipart/form-data">
+              
+              <!-- Basic Information Section -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  PEMANTAUAN
+                </div>
+                <div class="form-section-content">
+                  <!-- Officer Name Dropdown -->
+                  <div class="form-group mb-3">
+                    <label for="officerName">Nama Pegawai MTK/MTB</label>
+                <select class="form-control" id="officerName" name="officerName" required>
+                  <option value="">Select Officer</option>
+                  <option value="NUR DALILA BINTI ZOLKIFLEE">NUR DALILA BINTI ZOLKIFLEE</option>
+                  <option value="JUNAIDI BIN MOD YUSOFF">JUNAIDI BIN MOD YUSOFF</option>
+                  <option value="ADIB BIN ADAM">ADIB BIN ADAM</option>
+                  <option value="MOHD FAHMY BIN SALLEH">MOHD FAHMY BIN SALLEH</option>
+                  <option value="MUHAMMAD AMIERUL AFIEZAL BIN MD RAZIP">MUHAMMAD AMIERUL AFIEZAL BIN MD RAZIP</option>
+                  <option value="LIDIAWATI BINTI MUSALI">LIDIAWATI BINTI MUSALI</option>
+                  <option value="MOHD KAMARUZANI BIN MOHAMAD NOWAWI">MOHD KAMARUZANI BIN MOHAMAD NOWAWI</option>
+                  <option value="NORAZIRA BINTI MOHD ARSAD">NORAZIRA BINTI MOHD ARSAD</option>
+                  <option value="ROSLAN BIN PILUS">ROSLAN BIN PILUS</option>
+                  <option value="AZIZI BIN MOHD BADRI">AZIZI BIN MOHD BADRI</option>
+                  <option value="DEVDAS A/L MUNIYENDY">DEVDAS A/L MUNIYENDY</option>
+                  <option value="MOHD YASIR BIN ABD LATIF">MOHD YASIR BIN ABD LATIF</option>
+                  <option value="MAHMUD HELMEE BIN MOHAMAD">MAHMUD HELMEE BIN MOHAMAD</option>
+                  <option value="MOHD NOOR ARMIEZAN SHAH BIN ARIS">MOHD NOOR ARMIEZAN SHAH BIN ARIS</option>
+                  <option value="MOHD HAFIZ BIN ROSLAN">MOHD HAFIZ BIN ROSLAN</option>
+                  <option value="MUHAMMAD FAZLI BIN CANA">MUHAMMAD FAZLI BIN CANA</option>
+                  <option value="AZMEER BIN MOHAMAD">AZMEER BIN MOHAMAD</option>
+                  <option value="MOHAMMAD LUTFI BIN JALALUDIN">MOHAMMAD LUTFI BIN JALALUDIN</option>
+                  <option value="KAIRUL NIZAM BIN MOHAMED BADRI">KAIRUL NIZAM BIN MOHAMED BADRI</option>
+                </select>
+              </div>
+
+              <!-- Zone Dropdown -->
+              <div class="form-group mb-3">
+                <label for="zone">Zon</label>
+                <select class="form-control" id="zone" name="zone" required>
+                  <option value="">Select Zone</option>
+                  <option value="utara">Utara</option>
+                  <option value="tengah">Tengah</option>
+                  <option value="selatan">Selatan</option>
+                </select>
+              </div>
+
+              <!-- Parliament Dropdown -->
+              <div class="form-group mb-3">
+                <label for="parliament">Parlimen</label>
+                <select class="form-control" id="parliament" name="parliament" required>
+                  <option value="">Select Parliament</option>
+                  <option value="Segambut">Segambut</option>
+                  <option value="Batu">Batu</option>
+                  <option value="Kepong">Kepong</option>
+                  <option value="Wangsa Maju">Wangsa Maju</option>
+                  <option value="Bukit Bintang">Bukit Bintang</option>
+                  <option value="Setiawangsa">Setiawangsa</option>
+                  <option value="Titiwangsa">Titiwangsa</option>
+                  <option value="Seputeh">Seputeh</option>
+                  <option value="Lembah Pantai">Lembah Pantai</option>
+                  <option value="Cheras">Cheras</option>
+                  <option value="Bandar Tun Razak">Bandar Tun Razak</option>
+                </select>
+              </div>
+
+              
+                <div class="form-section-content">
+                  <!-- Monitoring Date -->
+                  <div class="form-group mb-3">
+                    <label for="monitoringDate">Tarikh Pemantauan</label>
+                <input type="date" class="form-control" id="monitoringDate" name="monitoringDate" required>
+              
+
+                </div>
+              </div>
+
+              <!-- Monitoring Details Section -->
+              
+
+              <!-- Location with Map -->
+              <div class="form-group mb-3">
+                <label for="location">Lokasi Pemantauan</label>
+                <input type="text" class="form-control" id="locationSearch" placeholder="Search location">
+                <div id="map"></div>
+                <input type="hidden" id="latitude" name="latitude">
+                <input type="hidden" id="longitude" name="longitude">
+              </div>
+
+                </div>
+              </div>
+
+              <!-- Documentation Section -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  DOKUMENTASI
+                </div>
+                <div class="form-section-content">
+                  <!-- Image Upload Section -->
+                  <div class="form-group mb-3">
+                    <label>Gambar</label>
+                <div class="image-upload-container">
+                  <!-- Before Images -->
+                  <div class="image-upload-box">
+                    <h4>Before</h4>
+                    <input type="file" class="form-control" name="beforeImages[]" accept="image/*" multiple 
+                           onchange="previewImages(this, 'beforePreview')" data-max-files="3">
+                    <div id="beforePreview" class="preview-images"></div>
+                  </div>
+
+                  <!-- Current Images -->
+                  <div class="image-upload-box">
+                    <h4>Current</h4>
+                    <input type="file" class="form-control" name="currentImages[]" accept="image/*" multiple 
+                           onchange="previewImages(this, 'currentPreview')" data-max-files="3">
+                    <div id="currentPreview" class="preview-images"></div>
+                  </div>
+
+                  <!-- After Images -->
+                  <div class="image-upload-box">
+                    <h4>After</h4>
+                    <input type="file" class="form-control" name="afterImages[]" accept="image/*" multiple 
+                           onchange="previewImages(this, 'afterPreview')" data-max-files="3">
+                    <div id="afterPreview" class="preview-images"></div>
+                  </div>
+                </div>
+              </div>
+
+                </div>
+              </div>
+
+              <!-- Report Section -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  LAPORAN DAN TINDAKAN
+                </div>
+                <div class="form-section-content">
+                  <!-- Monitoring Report -->
+                  <div class="form-group mb-3">
+                    <label for="report">Laporan Pemantauan</label>
+                <textarea class="form-control" name="report" rows="5" required></textarea>
+              </div>
+
+              <!-- Action -->
+              <div class="form-group mb-3">
+                <label for="action">Tindakan</label>
+                <textarea class="form-control" name="action" rows="3" required></textarea>
+              </div>
+
+                </div>
+              </div>
+
+              <!-- Reviews Section -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  ULASAN
+                </div>
+                <div class="form-section-content">
+                  <!-- Supervisor Review -->
+                  <div class="form-group mb-3">
+                    <label for="supervisorReview">Ulasan Penyelia (MTK)</label>
+                <textarea class="form-control disabled-textbox" name="supervisorReview" rows="3" readonly></textarea>
+              </div>
+
+              <!-- Section Head Review -->
+              <div class="form-group mb-3">
+                <label for="sectionHeadReview">Ulasan Ketua Seksyen</label>
+                <textarea class="form-control disabled-textbox" name="sectionHeadReview" rows="3" readonly></textarea>
+              </div>
+
+              <!-- Unit Head Review -->
+              <div class="form-group mb-3">
+                <label for="unitHeadReview">Ulasan Ketua Unit</label>
+                <textarea class="form-control disabled-textbox" name="unitHeadReview" rows="3" readonly></textarea>
+              </div>
+
+              <div class="text-center">
+                <button type="submit" class="btn btn-primary">Simpan</button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
-
-    </section><!-- /Services Section -->
-
-        <!-- News Section -->
-<section id="news" class="news section">
-
-  <!-- Section Title -->
-  <div class="container section-title" data-aos="fade-up">
-    <h2>Pengumuman</h2>
-    <p>Berita dan Artikel Terkini</p>
-  </div><!-- End Section Title -->
-
-  <div class="container">
-    <div class="row gy-5">
-
-      <!-- Latest News Section -->
-      <div class="latest-news col-xl-6 d-flex flex-column" data-aos="fade-up" data-aos-delay="100">
-        <h3>Berita Terkini</h3>
-        <p id="latest-news-summary">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-        </p>
-        <a href="#" class="news-btn align-self-center align-self-xl-start"><span>Baca Selanjutnya</span> <i class="bi bi-chevron-right"></i></a>
-      </div><!-- End Latest News -->
-
-      <!-- News List Section -->
-      <div class="news-list col-xl-6" data-aos="fade-up" data-aos-delay="200">
-        <h4>Senarai Artikel</h4>
-        <div class="row gy-4">
-
-          <!-- Calendar for Sorting -->
-          <div class="col-12 mb-4">
-            <label for="news-calendar" class="form-label">Pilih Tarikh:</label>
-            <input type="date" id="news-calendar" class="form-control" onchange="filterNewsByDate()" />
-          </div><!-- End Calendar -->
-
-          <!-- News Articles List -->
-          <div class="col-md-12">
-            <ul class="list-group">
-              <li class="list-group-item">
-                <a href="#" class="stretched-link">Artikel 1: Corporis voluptates sit</a>
-                <p class="text-muted">Diterbitkan pada: 2024-12-20</p>
-              </li>
-              <li class="list-group-item">
-                <a href="#" class="stretched-link">Artikel 2: Ullamco laboris nisi</a>
-                <p class="text-muted">Diterbitkan pada: 2024-12-18</p>
-              </li>
-              <li class="list-group-item">
-                <a href="#" class="stretched-link">Artikel 3: Labore consequatur</a>
-                <p class="text-muted">Diterbitkan pada: 2024-12-15</p>
-              </li>
-              <li class="list-group-item">
-                <a href="#" class="stretched-link">Artikel 4: Beatae veritatis</a>
-                <p class="text-muted">Diterbitkan pada: 2024-12-10</p>
-              </li>
-            </ul>
-          </div><!-- End News List -->
-
-        </div>
-      </div><!-- End News List Section -->
-
-    </div>
-  </div>
-
-</section><!-- /News Section -->
-
-<script>
-  function filterNewsByDate() {
-    const selectedDate = document.getElementById("news-calendar").value;
-    const newsItems = document.querySelectorAll(".list-group-item");
-
-    newsItems.forEach(item => {
-      const publishedDate = item.querySelector("p").textContent.split(": ")[1];
-      if (publishedDate === selectedDate) {
-        item.style.display = "block";
-      } else {
-        item.style.display = "none";
-      }
-    });
-  }
-</script>
-
-    <!-- Stats Section -->
-     
-    <section id="stats" class="stats section light-background">
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Statistik</h2>
-        <p>Statistik Perkhidmatan Kutipan Sisa Pepejal Dan Pembersihan Awam Di Kuala Lumpur</p>
-      </div><!-- End Section Title -->
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-        <div class="row gy-4">
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/pin.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="232" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Jumlah Kawasan Perkhidmatan</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/home.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="521" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Jumlah Premis</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/cleaner.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="1453" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Bilangan Servis Pembersihan Awam</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/recycling-truck.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="32" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Jumlah Kutipan Sampah</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-        </div>
-
-        <div class="row gy-4">
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/map.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="621" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Keluasan Kawasan Kuala Lumpur (M2)</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/litter.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="273" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Jumlah Kutipan Isi Rumah/Komersial</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/delete.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="1113" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Jumlah Pusat Tong</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-          <div class="col-lg-3 col-md-6">
-            <div class="stats-item">
-              <img src="assets/img/location-pointer.png" alt="Custom Icon" class="custom-icon">
-              <span data-purecounter-start="0" data-purecounter-end="27" data-purecounter-duration="1" class="purecounter"></span>
-              <p><strong>Keluasan TPKK Dan Jumlah TPKK</strong> <span></span></p>
-            </div>
-          </div><!-- End Stats Item -->
-
-        </div>
-
-      </div>
-
-    </section><!-- /Stats Section -->
-
-<!-- Portfolio Section -->
-<section id="portfolio" class="portfolio section">
-
-  <!-- Section Title -->
-  <div class="container section-title" data-aos="fade-up">
-    <h2>Galeri</h2>
-    <p>Galeri yang diambil semasa acara-acara JKAS</p>
-  </div><!-- End Section Title -->
-
-  <div class="container">
-
-    <!-- Portfolio Carousel -->
-    <div id="portfolioCarousel" class="carousel slide" data-bs-ride="carousel">
-      <div class="carousel-inner">
-
-        <!-- First Slide -->
-        <div class="carousel-item active">
-          <div class="row gy-4">
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/5.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/5.png" title="App 1" data-gallery="portfolio-gallery-app" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/6.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/6.png" title="Product 1" data-gallery="portfolio-gallery-product" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/7.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/7.png" title="Branding 1" data-gallery="portfolio-gallery-branding" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div><!-- End First Slide -->
-
-        <!-- Second Slide -->
-        <div class="carousel-item active">
-          <div class="row gy-4">
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/8.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/8.png" title="App 1" data-gallery="portfolio-gallery-app" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/9.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/9.png" title="Product 1" data-gallery="portfolio-gallery-product" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/10.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/10.png" title="Branding 1" data-gallery="portfolio-gallery-branding" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div><!-- End Second Slide -->
-
-        <!-- Third Slide -->
-        <div class="carousel-item active">
-          <div class="row gy-4">
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/2.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/2.png" title="App 1" data-gallery="portfolio-gallery-app" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/3.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/3.png" title="Product 1" data-gallery="portfolio-gallery-product" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-4 col-md-6">
-              <div class="portfolio-item">
-                <img src="assets/img/4.png" class="img-fluid" alt="" style="object-fit: cover; width: 100%; height: 200px;">
-                <div class="portfolio-info">
-                  <a href="assets/img/4.png" title="Branding 1" data-gallery="portfolio-gallery-branding" class="glightbox preview-link"><i class="bi bi-zoom-in"></i></a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div><!-- End Third Slide -->
-
-        <!-- Other slides follow the same structure -->
-
-      </div><!-- End Carousel Inner -->
-
-      <!-- Carousel Controls -->
-      <button class="carousel-control-prev" type="button" data-bs-target="#portfolioCarousel" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
-      </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#portfolioCarousel" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
-      </button>
-
-    </div><!-- End Portfolio Carousel -->
-
-  </div><!-- End Container -->
-</section><!-- End Portfolio Section -->
-
-
+    </section>
   </main>
 
   <footer id="footer" class="footer dark-background">
-
     <div class="container footer-top">
       <div class="row gy-4">
         <div class="col-lg-4 col-md-6 footer-about">
@@ -499,24 +360,115 @@
   </footer>
 
   <!-- Scroll Top -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-
-  <!-- Preloader -->
-  <div id="preloader"></div>
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center active"><i class="bi bi-arrow-up-short"></i></a>
 
   <!-- Vendor JS Files -->
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
   <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
   <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
-  <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
   <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/vendor/php-email-form/validate.js"></script>
 
   <!-- Main JS File -->
   <script src="assets/js/main.js"></script>
+  <script>
+    // Image preview functionality
+    function previewImages(input, previewId) {
+      const preview = document.getElementById(previewId);
+      const maxFiles = 3;
+      
+      if (input.files.length > maxFiles) {
+        alert(`Maximum ${maxFiles} images allowed`);
+        input.value = '';
+        preview.innerHTML = '';
+        return;
+      }
+      
+      preview.innerHTML = '';
+      for (const file of input.files) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          preview.appendChild(img);
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // Google Maps functionality
+    let map, marker;
+    
+    function initMap() {
+      const defaultLocation = { lat: 3.1390, lng: 101.6869 }; // Kuala Lumpur
+      
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: defaultLocation,
+        zoom: 13
+      });
+
+      marker = new google.maps.Marker({
+        map: map,
+        draggable: true
+      });
+
+      const searchBox = new google.maps.places.SearchBox(
+        document.getElementById('locationSearch')
+      );
+
+      map.addListener('click', function(e) {
+        placeMarker(e.latLng);
+      });
+
+      searchBox.addListener('places_changed', function() {
+        const places = searchBox.getPlaces();
+        if (places.length === 0) return;
+        
+        const place = places[0];
+        map.setCenter(place.geometry.location);
+        placeMarker(place.geometry.location);
+      });
+    }
+
+    function placeMarker(latLng) {
+      marker.setPosition(latLng);
+      document.getElementById('latitude').value = latLng.lat();
+      document.getElementById('longitude').value = latLng.lng();
+    }
+
+    // Initialize map when page loads
+    window.addEventListener('load', initMap);
+
+    // Form submission handler. Need to check if the link at the bottom is working 
+    document.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        
+        try {
+            const response = await fetch('https://jkas-webapp.azurewebsites.net/api/daily-work', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert('Form submitted successfully!');
+                e.target.reset();
+            } else {
+                alert('Error submitting form. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error submitting form. Please try again.');
+        }
+    });
+    
+  </script>
+
+  
 
 </body>
-
 </html>

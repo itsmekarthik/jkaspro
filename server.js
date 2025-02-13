@@ -13,7 +13,7 @@ app.use(express.static(path.join(__dirname))); // Serve static files
 
 // Root redirect to starter-page.html
 app.get('/', (req, res) => {
-    res.redirect('/starter-page.html');
+    res.redirect('/index.html');
 });
 
 // Health check endpoint
