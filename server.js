@@ -59,49 +59,91 @@ const upload = multer({
 
 // Daily Work Form submission
 app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
-  try {
-    const pool = await sql.connect(config);
-    
-    // Extract data from request body
-    const {
-      officerName,
-      zone,
-      parliament,
-      monitoringDate,
-      locationSearch,
-      latitude,
-      longitude,
-      report,
-      action
-    } = req.body;
+    try {
+        // Log the incoming request
+        console.log('Received request:', {
+            body: req.body,
+            files: req.files
+        });
 
-    // Get file paths of uploaded images
-    const imagePaths = req.files ? req.files.map(file => file.path) : [];
+        const pool = await sql.connect(config);
+        
+        // Extract data from request body
+        const {
+            officerName,
+            zone,
+            parliament,
+            monitoringDate,
+            locationSearch,
+            latitude,
+            longitude,
+            report,
+            action
+        } = req.body;
 
-    // Insert into database
-    const result = await pool.request()
-      .input('officerName', sql.NVarChar, officerName)
-      .input('zone', sql.NVarChar, zone)
-      .input('parliament', sql.NVarChar, parliament)
-      .input('monitoringDate', sql.Date, monitoringDate)
-      .input('location', sql.NVarChar, locationSearch)
-      .input('latitude', sql.Float, parseFloat(latitude))
-      .input('longitude', sql.Float, parseFloat(longitude))
-      .input('report', sql.NVarChar, report)
-      .input('action', sql.NVarChar, action)
-      .input('images', sql.NVarChar, JSON.stringify(imagePaths))
-      .query(`
-        INSERT INTO DailyWork 
-        (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
-        VALUES 
-        (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
-      `);
+        // Log the extracted data
+        console.log('Extracted data:', {
+            officerName,
+            zone,
+            parliament,
+            monitoringDate,
+            locationSearch,
+            latitude,
+            longitude,
+            report,
+            action
+        });
 
-    res.json({ success: true, message: 'Daily work report submitted successfully' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Error submitting report', error: err.message });
-  }
+        // Validate required fields
+        if (!officerName || !zone || !parliament || !monitoringDate || !report || !action) {
+            return res.status(400).json({
+                success: false,
+                message: 'Missing required fields',
+                missingFields: {
+                    officerName: !officerName,
+                    zone: !zone,
+                    parliament: !parliament,
+                    monitoringDate: !monitoringDate,
+                    report: !report,
+                    action: !action
+                }
+            });
+        }
+
+        // Get file paths of uploaded images
+        const imagePaths = req.files ? req.files.map(file => file.path) : [];
+
+        // Log before database operation
+        console.log('Attempting database insert');
+
+        const result = await pool.request()
+            .input('officerName', sql.NVarChar, officerName)
+            .input('zone', sql.NVarChar, zone)
+            .input('parliament', sql.NVarChar, parliament)
+            .input('monitoringDate', sql.Date, monitoringDate)
+            .input('location', sql.NVarChar, locationSearch || '')
+            .input('latitude', sql.Float, latitude ? parseFloat(latitude) : null)
+            .input('longitude', sql.Float, longitude ? parseFloat(longitude) : null)
+            .input('report', sql.NVarChar, report)
+            .input('action', sql.NVarChar, action)
+            .input('images', sql.NVarChar, JSON.stringify(imagePaths))
+            .query(`
+                INSERT INTO DailyWork 
+                (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
+                VALUES 
+                (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
+            `);
+
+        res.json({ success: true, message: 'Daily work report submitted successfully' });
+    } catch (err) {
+        console.error('Server Error:', err);
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error submitting report', 
+            error: err.message,
+            stack: err.stack
+        });
+    }
 });
 
 // Public Complaint Form submission
