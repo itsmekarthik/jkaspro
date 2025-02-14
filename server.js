@@ -66,7 +66,7 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
         //     files: req.files
         // });
 
-        console.log('Received data:', req.body);
+        console.log('Received data:', req.body.monitoringDate);
 
         const pool = await sql.connect(config);
         
@@ -86,7 +86,22 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
         const officerName = String(req.body.officerName || '').trim();
         const zone = String(req.body.zone || '').trim();
         const parliament = String(req.body.parliament || '').trim();
-        const monitoringDate = req.body.monitoringDate;
+        let monitoringDate = null;
+        try {
+            if (req.body.monitoringDate) {
+                monitoringDate = new Date(req.body.monitoringDate);
+                // Check if date is valid
+                if (isNaN(monitoringDate.getTime())) {
+                    throw new Error('Invalid date format');
+                }
+            }
+        } catch (dateError) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid date format',
+                error: dateError.message
+            });
+        }
         const locationSearch = String(req.body.locationSearch || '').trim();
         const latitude = req.body.latitude ? parseFloat(req.body.latitude) : null;
         const longitude = req.body.longitude ? parseFloat(req.body.longitude) : null;
@@ -113,19 +128,22 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: 'Missing required fields',
-                missingFields: {
-                    officerName,
-                    zone,
-                    parliament,
-                    monitoringDate,
-                    report,
-                    action
+                fields: {
+                    officerName: !!officerName,
+                    zone: !!zone,
+                    parliament: !!parliament,
+                    monitoringDate: !!monitoringDate,
+                    report: !!report,
+                    action: !!action
                 }
             });
         }
 
         // Get file paths of uploaded images
         const imagePaths = req.files ? req.files.map(file => file.path) : [];
+
+        // Log formatted date
+        console.log('Formatted date:', monitoringDate.toISOString());
 
         // Log before database operation
         console.log('Attempting database insert');
@@ -135,7 +153,7 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
             .input('officerName', sql.NVarChar(100), officerName)
             .input('zone', sql.NVarChar(50), zone)
             .input('parliament', sql.NVarChar(50), parliament)
-            .input('monitoringDate', sql.Date, new Date(monitoringDate))
+            .input('monitoringDate', sql.Date, monitoringDate)
             .input('location', sql.NVarChar(500), locationSearch)
             .input('latitude', sql.Float, latitude)
             .input('longitude', sql.Float, longitude)
@@ -151,7 +169,11 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
 
         res.json({ success: true, message: 'Daily work report submitted successfully' });
     } catch (err) {
-        console.error('Server Error:', err);
+        console.error('Detailed error:', {
+            message: err.message,
+            stack: err.stack,
+            requestBody: req.body
+        });
         res.status(500).json({ 
             success: false, 
             message: 'Error submitting report', 
