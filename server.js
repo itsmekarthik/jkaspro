@@ -61,25 +61,39 @@ const upload = multer({
 app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
     try {
         // Log the incoming request
-        console.log('Received request:', {
-            body: req.body,
-            files: req.files
-        });
+        // console.log('Received request:', {
+        //     body: req.body,
+        //     files: req.files
+        // });
+
+        console.log('Received data:', req.body);
 
         const pool = await sql.connect(config);
         
         // Extract data from request body
-        const {
-            officerName,
-            zone,
-            parliament,
-            monitoringDate,
-            locationSearch,
-            latitude,
-            longitude,
-            report,
-            action
-        } = req.body;
+        // const {
+        //     officerName,
+        //     zone,
+        //     parliament,
+        //     monitoringDate,
+        //     locationSearch,
+        //     latitude,
+        //     longitude,
+        //     report,
+        //     action
+        // } = req.body;
+
+        const officerName = String(req.body.officerName || '').trim();
+        const zone = String(req.body.zone || '').trim();
+        const parliament = String(req.body.parliament || '').trim();
+        const monitoringDate = req.body.monitoringDate;
+        const locationSearch = String(req.body.locationSearch || '').trim();
+        const latitude = req.body.latitude ? parseFloat(req.body.latitude) : null;
+        const longitude = req.body.longitude ? parseFloat(req.body.longitude) : null;
+        const report = String(req.body.report || '').trim();
+        const action = String(req.body.action || '').trim();
+
+
 
         // Log the extracted data
         console.log('Extracted data:', {
@@ -100,12 +114,12 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
                 success: false,
                 message: 'Missing required fields',
                 missingFields: {
-                    officerName: !officerName,
-                    zone: !zone,
-                    parliament: !parliament,
-                    monitoringDate: !monitoringDate,
-                    report: !report,
-                    action: !action
+                    officerName,
+                    zone,
+                    parliament,
+                    monitoringDate,
+                    report,
+                    action
                 }
             });
         }
@@ -116,17 +130,18 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
         // Log before database operation
         console.log('Attempting database insert');
 
+        // Insert into database with explicit max lengths
         const result = await pool.request()
-            .input('officerName', sql.NVarChar, officerName)
-            .input('zone', sql.NVarChar, zone)
-            .input('parliament', sql.NVarChar, parliament)
-            .input('monitoringDate', sql.Date, monitoringDate)
-            .input('location', sql.NVarChar, locationSearch || '')
-            .input('latitude', sql.Float, latitude ? parseFloat(latitude) : null)
-            .input('longitude', sql.Float, longitude ? parseFloat(longitude) : null)
-            .input('report', sql.NVarChar, report)
-            .input('action', sql.NVarChar, action)
-            .input('images', sql.NVarChar, JSON.stringify(imagePaths))
+            .input('officerName', sql.NVarChar(100), officerName)
+            .input('zone', sql.NVarChar(50), zone)
+            .input('parliament', sql.NVarChar(50), parliament)
+            .input('monitoringDate', sql.Date, new Date(monitoringDate))
+            .input('location', sql.NVarChar(500), locationSearch)
+            .input('latitude', sql.Float, latitude)
+            .input('longitude', sql.Float, longitude)
+            .input('report', sql.NVarChar(sql.MAX), report)
+            .input('action', sql.NVarChar(sql.MAX), action)
+            .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths))
             .query(`
                 INSERT INTO DailyWork 
                 (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
