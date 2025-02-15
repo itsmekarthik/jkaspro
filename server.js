@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const cors = require('cors');
 const fs = require('fs');
+const { request } = require('http');
 require('dotenv').config();
 
 const app = express();
@@ -35,7 +36,17 @@ const config = {
   database: process.env.DB_NAME,
   options: {
     encrypt: true,
-    trustServerCertificate: false
+    trustServerCertificate: false,
+    connectTimeout: 30000,
+    requestTimeout: 30000,
+    pool: {
+      max: 10,
+      min: 0,
+      idleTimeoutMillis: 30000
+    }
+  },
+  authentication: {
+    type: 'default'
   }
 };
 
@@ -57,8 +68,38 @@ const upload = multer({
   limits: { fileSize: 10000000 } // 10MB limit
 });
 
+// Connection pool
+const pool = new sql.ConnectionPool(config);
+const poolConnect = pool.connect();
+
+// Handle pool errors
+pool.on('error', err => {
+  console.error('Database pool error:', err);
+});
+
+// Database connection function
+async function connectToDatabase() {
+  try {
+    await poolConnect;
+    console.log('Database connection successful');
+    return pool;
+  } catch (err) {
+    console.error('Database connection error:', {
+      message: err.message,
+      stack: err.stack,
+      config: {
+        server: config.server,
+        database: config.database,
+        user: config.user
+      }
+    });
+    throw new Error('Database connection failed');
+  }
+}
+
 // Daily Work Form submission route
 app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
+  let connection;
   try {
       // Log received data
       console.log('Received monitoring date:', req.body.monitoringDate);
@@ -109,7 +150,7 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
       const imagePaths = req.files ? req.files.map(file => file.path) : [];
 
       // Connect to database
-      const pool = await sql.connect(config);
+      connection = await connectToDatabase();
       
       // Database insertion
       const result = await pool.request()
@@ -147,14 +188,33 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
       console.error('Detailed error:', {
           message: err.message,
           stack: err.stack,
-          requestBody: req.body
+          requestBody: req.body,
+          type: err.constructor.name
       });
-      res.status(500).json({ 
-          success: false, 
-          message: 'Error submitting report', 
-          error: err.message,
-          stack: err.stack
-      });
+
+      // Return error response
+      if (err.message,includes('connect')) {
+          res.status(503).json({ 
+              success: false, 
+              message: 'Database service unavailable. Please try again later', 
+              error: 'Connection error'
+          });
+      } else {
+          res.status(500).json({ 
+              success: false, 
+              message: 'Error submitting report', 
+              error: err.message,
+              stack: err.stack
+          });
+      }
+  } finally {
+    if (connection) {
+      try {
+        await connection.close();
+      } catch (err) {
+        console.error('Error closing connection', err);
+      }
+    }
   }
 });
 
