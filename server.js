@@ -89,25 +89,28 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
         let monitoringDate = null;
         try {
             if (req.body.monitoringDate) {
-                monitoringDate = new Date(req.body.monitoringDate);
+                monitoringDate = req.body.monitoringDate;
                 // Check if date is valid
                 if (isNaN(monitoringDate.getTime())) {
                     throw new Error('Invalid date format');
                 }
 
-                // Format date as YYYY-MM-DD
-                monitoringDate = monitoringDate.toISOString().split('T')[0];
+                //Validate date format
+                const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+                if (!dateRegex.test(monitoringDate)) {
+                    throw new Error('Invalid date format. Please use YYYY-MM-DD format.');
+                }
             }
         } catch (dateError) {
-          console.error('Date parsing error:', {
-              receivedDate: req.body.monitoringDate,
-              error: dateError.message
-          });
-          return res.status(400).json({
-              success: false,
-              message: 'Invalid date format. Please use YYYY-MM-DD format.',
-              error: dateError.message
-          });
+            console.error('Date parsing error:', {
+                receivedDate: req.body.monitoringDate,
+                error: dateError.message
+            });
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid date format. Please use YYYY-MM-DD format.',
+                error: dateError.message
+            });
         }
 
         const locationSearch = String(req.body.locationSearch || '').trim();
