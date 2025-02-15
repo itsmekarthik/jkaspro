@@ -57,156 +57,105 @@ const upload = multer({
   limits: { fileSize: 10000000 } // 10MB limit
 });
 
-// Daily Work Form submission
+// Daily Work Form submission route
 app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
-    try {
-        // Log the incoming request
-        // console.log('Received request:', {
-        //     body: req.body,
-        //     files: req.files
-        // });
+  try {
+      // Log received data
+      console.log('Received monitoring date:', req.body.monitoringDate);
+      
+      // Extract and validate data
+      const officerName = String(req.body.officerName || '').trim();
+      const zone = String(req.body.zone || '').trim();
+      const parliament = String(req.body.parliament || '').trim();
+      
+      // Date handling
+      let monitoringDate = null;
+      if (req.body.monitoringDate) {
+          // Validate date format
+          const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+          if (!dateRegex.test(req.body.monitoringDate)) {
+              return res.status(400).json({
+                  success: false,
+                  message: 'Invalid date format. Please use YYYY-MM-DD format.',
+                  receivedDate: req.body.monitoringDate
+              });
+          }
+          monitoringDate = req.body.monitoringDate;
+      }
 
-        console.log('Received data:', req.body.monitoringDate);
+      const locationSearch = String(req.body.locationSearch || '').trim();
+      const latitude = req.body.latitude ? parseFloat(req.body.latitude) : null;
+      const longitude = req.body.longitude ? parseFloat(req.body.longitude) : null;
+      const report = String(req.body.report || '').trim();
+      const action = String(req.body.action || '').trim();
 
-        
-        
-        // Extract data from request body
-        // const {
-        //     officerName,
-        //     zone,
-        //     parliament,
-        //     monitoringDate,
-        //     locationSearch,
-        //     latitude,
-        //     longitude,
-        //     report,
-        //     action
-        // } = req.body;
+      // Validate required fields
+      if (!officerName || !zone || !parliament || !monitoringDate || !report || !action) {
+          return res.status(400).json({
+              success: false,
+              message: 'Missing required fields',
+              fields: {
+                  officerName: !!officerName,
+                  zone: !!zone,
+                  parliament: !!parliament,
+                  monitoringDate: !!monitoringDate,
+                  report: !!report,
+                  action: !!action
+              }
+          });
+      }
 
-        const officerName = String(req.body.officerName || '').trim();
-        const zone = String(req.body.zone || '').trim();
-        const parliament = String(req.body.parliament || '').trim();
-        let monitoringDate = null;
-        try {
-            if (req.body.monitoringDate) {
-                monitoringDate = req.body.monitoringDate;
-                // Check if date is valid
-                if (isNaN(monitoringDate.getTime())) {
-                    throw new Error('Invalid date format');
-                }
+      // Get file paths of uploaded images
+      const imagePaths = req.files ? req.files.map(file => file.path) : [];
 
-                //Validate date format
-                const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-                if (!dateRegex.test(monitoringDate)) {
-                    throw new Error('Invalid date format. Please use YYYY-MM-DD format.');
-                }
-            }
-        } catch (dateError) {
-            console.error('Date parsing error:', {
-                receivedDate: req.body.monitoringDate,
-                error: dateError.message
-            });
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid date format. Please use YYYY-MM-DD format.',
-                error: dateError.message
-            });
-        }
+      // Connect to database
+      const pool = await sql.connect(config);
+      
+      // Database insertion
+      const result = await pool.request()
+          .input('officerName', sql.NVarChar(100), officerName)
+          .input('zone', sql.NVarChar(50), zone)
+          .input('parliament', sql.NVarChar(50), parliament)
+          .input('monitoringDate', sql.Date, monitoringDate)
+          .input('location', sql.NVarChar(500), locationSearch)
+          .input('latitude', sql.Float, latitude)
+          .input('longitude', sql.Float, longitude)
+          .input('report', sql.NVarChar(sql.MAX), report)
+          .input('action', sql.NVarChar(sql.MAX), action)
+          .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths))
+          .query(`
+              INSERT INTO DailyWork 
+              (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
+              VALUES 
+              (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
+          `);
 
-        const locationSearch = String(req.body.locationSearch || '').trim();
-        const latitude = req.body.latitude ? parseFloat(req.body.latitude) : null;
-        const longitude = req.body.longitude ? parseFloat(req.body.longitude) : null;
-        const report = String(req.body.report || '').trim();
-        const action = String(req.body.action || '').trim();
-
-
-
-        // Log the extracted data
-        console.log('Extracted data:', {
-            officerName,
-            zone,
-            parliament,
-            monitoringDate,
-            locationSearch,
-            latitude,
-            longitude,
-            report,
-            action
-        });
-
-        // Validate required fields
-        if (!officerName || !zone || !parliament || !monitoringDate || !report || !action) {
-            return res.status(400).json({
-                success: false,
-                message: 'Missing required fields',
-                fields: {
-                    officerName: !!officerName,
-                    zone: !!zone,
-                    parliament: !!parliament,
-                    monitoringDate: !!monitoringDate,
-                    report: !!report,
-                    action: !!action
-                }
-            });
-        }
-
-        // Get file paths of uploaded images
-        const imagePaths = req.files ? req.files.map(file => file.path) : [];
-
-        // Log the data being inserted
-        console.log('Inserting data:', {
-          officerName,
-          zone,
-          parliament,
-          monitoringDate,
-          locationSearch,
-          latitude,
-          longitude,
-          report,
-          action,
-          imagePaths
-        });
-
-        // Log formatted date
-        console.log('Formatted date:', monitoringDate.toISOString());
-
-        // Log before database operation
-        console.log('Attempting database insert');
-
-        // Insert into database with explicit max lengths
-        const pool = await sql.connect(config);
-        const result = await pool.request()
-            .input('officerName', sql.NVarChar(100), officerName)
-            .input('zone', sql.NVarChar(50), zone)
-            .input('parliament', sql.NVarChar(50), parliament)
-            .input('monitoringDate', sql.Date, monitoringDate)
-            .input('location', sql.NVarChar(500), locationSearch)
-            .input('latitude', sql.Float, latitude)
-            .input('longitude', sql.Float, longitude)
-            .input('report', sql.NVarChar(sql.MAX), report)
-            .input('action', sql.NVarChar(sql.MAX), action)
-            .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths))
-            .query(`
-                INSERT INTO DailyWork 
-                (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
-                VALUES 
-                (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
-            `);
-
-        res.json({ success: true, message: 'Daily work report submitted successfully' });
-    } catch (err) {
-        console.error('Detailed error:', {
-            message: err.message,
-            stack: err.stack,
-            requestBody: req.body
-        });
-        res.status(500).json({ 
-            success: false, 
-            message: 'Error submitting report', 
-            error: err.message,
-            stack: err.stack
-        });
-    }
+      res.json({ 
+          success: true, 
+          message: 'Daily work report submitted successfully',
+          data: {
+              officerName,
+              zone,
+              parliament,
+              monitoringDate,
+              locationSearch,
+              latitude,
+              longitude
+          }
+      });
+  } catch (err) {
+      console.error('Detailed error:', {
+          message: err.message,
+          stack: err.stack,
+          requestBody: req.body
+      });
+      res.status(500).json({ 
+          success: false, 
+          message: 'Error submitting report', 
+          error: err.message,
+          stack: err.stack
+      });
+  }
 });
 
 // Public Complaint Form submission
