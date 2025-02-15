@@ -68,7 +68,7 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
 
         console.log('Received data:', req.body.monitoringDate);
 
-        const pool = await sql.connect(config);
+        
         
         // Extract data from request body
         // const {
@@ -94,14 +94,22 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
                 if (isNaN(monitoringDate.getTime())) {
                     throw new Error('Invalid date format');
                 }
+
+                // Format date as YYYY-MM-DD
+                monitoringDate = monitoringDate.toISOString().split('T')[0];
             }
         } catch (dateError) {
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid date format',
-                error: dateError.message
-            });
+          console.error('Date parsing error:', {
+              receivedDate: req.body.monitoringDate,
+              error: dateError.message
+          });
+          return res.status(400).json({
+              success: false,
+              message: 'Invalid date format. Please use YYYY-MM-DD format.',
+              error: dateError.message
+          });
         }
+
         const locationSearch = String(req.body.locationSearch || '').trim();
         const latitude = req.body.latitude ? parseFloat(req.body.latitude) : null;
         const longitude = req.body.longitude ? parseFloat(req.body.longitude) : null;
@@ -142,6 +150,20 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
         // Get file paths of uploaded images
         const imagePaths = req.files ? req.files.map(file => file.path) : [];
 
+        // Log the data being inserted
+        console.log('Inserting data:', {
+          officerName,
+          zone,
+          parliament,
+          monitoringDate,
+          locationSearch,
+          latitude,
+          longitude,
+          report,
+          action,
+          imagePaths
+        });
+
         // Log formatted date
         console.log('Formatted date:', monitoringDate.toISOString());
 
@@ -149,6 +171,7 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
         console.log('Attempting database insert');
 
         // Insert into database with explicit max lengths
+        const pool = await sql.connect(config);
         const result = await pool.request()
             .input('officerName', sql.NVarChar(100), officerName)
             .input('zone', sql.NVarChar(50), zone)
