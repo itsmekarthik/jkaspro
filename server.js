@@ -28,28 +28,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, message: 'Something broke!', error: err.message });
 });
 
-// Azure SQL Database configuration
-const config = {
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  server: process.env.DB_SERVER,
-  database: process.env.DB_NAME,
-  options: {
-    encrypt: true,
-    trustServerCertificate: false,
-    connectTimeout: 30000,
-    requestTimeout: 30000,
-    pool: {
-      max: 10,
-      min: 0,
-      idleTimeoutMillis: 30000
-    }
-  },
-  authentication: {
-    type: 'default'
-  }
-};
-
 // Make sure uploads directory exists
 if (!fs.existsSync('./uploads')){
   fs.mkdirSync('./uploads');
@@ -97,10 +75,48 @@ async function connectToDatabase() {
   }
 }
 
+// Add this timeout mmiddleware
+const timeout  = (seconds) => {
+  return (req, res, next) => {
+    res.setTimeout(seconds * 1000, () => {
+      res.status(504).json({ 
+        success: false, 
+        message: 'Request timed out',
+        error: 'Operation took too long to complete' });
+    });
+    next();
+  };
+}
+
+// Azure SQL Database configuration
+const config = {
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  server: process.env.DB_SERVER,
+  database: process.env.DB_NAME,
+  options: {
+    encrypt: true,
+    trustServerCertificate: false,
+    connectTimeout: 30000,
+    requestTimeout: 30000,
+    pool: {
+      max: 10,
+      min: 0,
+      idleTimeoutMillis: 30000
+    }
+  },
+  authentication: {
+    type: 'default'
+  }
+};
+
 // Daily Work Form submission route
-app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
+app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, res) => {
   let connection;
   try {
+
+      await poolConnect;
+
       // Log received data
       console.log('Received monitoring date:', req.body.monitoringDate);
       
@@ -148,28 +164,36 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
 
       // Get file paths of uploaded images
       const imagePaths = req.files ? req.files.map(file => file.path) : [];
+      console.log('Processed image paths:', imagePaths); 
 
       // Connect to database
       connection = await connectToDatabase();
+
+      // Create database req
+      const request = pool.request();
       
-      // Database insertion
-      const result = await pool.request()
-          .input('officerName', sql.NVarChar(100), officerName)
-          .input('zone', sql.NVarChar(50), zone)
-          .input('parliament', sql.NVarChar(50), parliament)
-          .input('monitoringDate', sql.Date, monitoringDate)
-          .input('location', sql.NVarChar(500), locationSearch)
-          .input('latitude', sql.Float, latitude)
-          .input('longitude', sql.Float, longitude)
-          .input('report', sql.NVarChar(sql.MAX), report)
-          .input('action', sql.NVarChar(sql.MAX), action)
-          .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths))
-          .query(`
-              INSERT INTO DailyWork 
-              (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
-              VALUES 
-              (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
-          `);
+      // Add input parameters
+      request
+      .input('officerName', sql.NVarChar(100), officerName)
+      .input('zone', sql.NVarChar(50), zone)
+      .input('parliament', sql.NVarChar(50), parliament)
+      .input('monitoringDate', sql.Date, monitoringDate)
+      .input('location', sql.NVarChar(500), locationSearch)
+      .input('latitude', sql.Float, latitude)
+      .input('longitude', sql.Float, longitude)
+      .input('report', sql.NVarChar(sql.MAX), report)
+      .input('action', sql.NVarChar(sql.MAX), action)
+      .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths));
+
+      // Execute database query
+      const result = await request.query(`
+          INSERT INTO DailyWork 
+          (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
+          VALUES 
+          (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
+      `);
+
+      console.log('Database operation completed:', result);
 
       res.json({ 
           success: true, 
@@ -181,7 +205,8 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
               monitoringDate,
               locationSearch,
               latitude,
-              longitude
+              longitude,
+              imagesUploaded: imagePaths.length
           }
       });
   } catch (err) {
@@ -189,7 +214,11 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
           message: err.message,
           stack: err.stack,
           requestBody: req.body,
-          type: err.constructor.name
+          type: err.constructor.name,
+          requestBody: {
+            ...req.body,
+            files: req.files?.length || 0
+        }
       });
 
       // Return error response
@@ -199,6 +228,12 @@ app.post('/api/daily-work', upload.array('images', 9), async (req, res) => {
               message: 'Database service unavailable. Please try again later', 
               error: 'Connection error'
           });
+      } else if (err.message.includes('duplicate') || err.message.includes('unique')) {
+        res.status(409).json({
+            success: false,
+            message: 'A record with this information already exists.',
+            error: 'Duplicate entry'
+        });
       } else {
           res.status(500).json({ 
               success: false, 

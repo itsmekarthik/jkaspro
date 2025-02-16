@@ -439,66 +439,87 @@
     // Initialize map when page loads
     window.addEventListener('load', initMap);
 
-    // Frontend form submission with proper date formatting
+    // Updated form submission code
     document.querySelector('form').addEventListener('submit', async (e) => {
         e.preventDefault();
         
         const formData = new FormData();
-
-        // Format the date properly before sending
-        const monitoringDateInput = document.getElementById('monitoringDate').value;
-
-        // Add all form fields
+        
+        // Basic form fields
         formData.append('officerName', document.getElementById('officerName').value);
         formData.append('zone', document.getElementById('zone').value);
         formData.append('parliament', document.getElementById('parliament').value);
-        formData.append('monitoringDate', monitoringDateInput); // Send formatted date
+        formData.append('monitoringDate', document.getElementById('monitoringDate').value);
         formData.append('locationSearch', document.getElementById('locationSearch').value);
         formData.append('latitude', document.getElementById('latitude').value);
         formData.append('longitude', document.getElementById('longitude').value);
         formData.append('report', document.querySelector('textarea[name="report"]').value);
         formData.append('action', document.querySelector('textarea[name="action"]').value);
 
-        // Add images if present
-        const beforeImages = document.querySelector('input[name="beforeImages[]"]').files;
-        const currentImages = document.querySelector('input[name="currentImages[]"]').files;
-        const afterImages = document.querySelector('input[name="afterImages[]"]').files;
+        // Handle image files
+        Array.from(document.querySelectorAll('input[type="file"]')).forEach((fileInput, index) => {
+            if (fileInput.files.length > 0) {
+                Array.from(fileInput.files).forEach(file => {
+                    formData.append(`images`, file);
+                });
+            }
+        });
 
-        // Append each set of images
-        for (let i = 0; i < beforeImages.length; i++) {
-            formData.append('images', beforeImages[i]);
-        }
-        for (let i = 0; i < currentImages.length; i++) {
-            formData.append('images', currentImages[i]);
-        }
-        for (let i = 0; i < afterImages.length; i++) {
-            formData.append('images', afterImages[i]);
-        }
+        // Show loading state
+        const submitButton = e.target.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton.innerHTML;
+        submitButton.disabled = true;
+        submitButton.innerHTML = 'Submitting...';
 
-        // Log the formatted data
-        console.log('Formatted monitoring date:', monitoringDateInput);
-        
         try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
             const response = await fetch('https://jkas-webapp.azurewebsites.net/api/daily-work', {
                 method: 'POST',
-                body: formData
+                body: formData,
+                signal: controller.signal
             });
-            
-            const result = await response.json();
-            
+
+            clearTimeout(timeoutId);
+
             if (!response.ok) {
-                throw new Error(result.message || 'Server error');
+                const errorData = await response.text();
+                let errorMessage;
+                try {
+                    const errorJson = JSON.parse(errorData);
+                    errorMessage = errorJson.message || errorJson.error || 'Server error';
+                } catch (jsonError) {
+                    errorMessage = errorData || 'Server error';
+                }
+                throw new Error(errorMessage);
             }
+
+            const result = await response.json();
             
             if (result.success) {
                 alert('Form submitted successfully!');
                 e.target.reset();
             } else {
-                alert(`Error: ${result.message}`);
+                throw new Error(result.message || 'Form submission failed');
             }
         } catch (error) {
-            console.error('Submission error:', error);
-            alert(`Error submitting form: ${error.message}`);
+            console.error('Form submission error:', error);
+            let errorMessage = 'Error submitting form: ';
+            
+            if (error.name === 'AbortError') {
+                errorMessage += 'Request timed out. Please try again.';
+            } else if (error.message.includes('JSON')) {
+                errorMessage += 'Invalid server response. Please try again.';
+            } else {
+                errorMessage += error.message;
+            }
+            
+            alert(errorMessage);
+        } finally {
+            // Reset button state
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalButtonText;
         }
     });
     
