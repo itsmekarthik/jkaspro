@@ -173,27 +173,27 @@ app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, 
       const request = pool.request();
       
       // Add input parameters
-      request
-      .input('officerName', sql.NVarChar(100), officerName)
-      .input('zone', sql.NVarChar(50), zone)
-      .input('parliament', sql.NVarChar(50), parliament)
-      .input('monitoringDate', sql.Date, monitoringDate)
-      .input('location', sql.NVarChar(500), locationSearch)
-      .input('latitude', sql.Float, latitude)
-      .input('longitude', sql.Float, longitude)
-      .input('report', sql.NVarChar(sql.MAX), report)
-      .input('action', sql.NVarChar(sql.MAX), action)
-      .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths));
+        request
+            .input('officerName', sql.NVarChar(100), officerName)
+            .input('zone', sql.NVarChar(50), zone)
+            .input('parliament', sql.NVarChar(50), parliament)
+            .input('monitoringDate', sql.Date, monitoringDate)
+            .input('location', sql.NVarChar(500), locationSearch)
+            .input('latitude', sql.Float, latitude)
+            .input('longitude', sql.Float, longitude)
+            .input('report', sql.NVarChar(sql.MAX), report)
+            .input('action', sql.NVarChar(sql.MAX), action)
+            .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths));
 
-      // Execute database query
-      const result = await request.query(`
-          INSERT INTO DailyWork 
-          (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
-          VALUES 
-          (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
-      `);
+        // Execute database query
+        const result = await request.query(`
+            INSERT INTO DailyWork 
+            (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
+            VALUES 
+            (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
+        `);
 
-      console.log('Database operation completed:', result);
+        console.log('Database operation completed:', result);
 
       res.json({ 
           success: true, 
@@ -205,8 +205,7 @@ app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, 
               monitoringDate,
               locationSearch,
               latitude,
-              longitude,
-              imagesUploaded: imagePaths.length
+              longitude
           }
       });
   } catch (err) {
@@ -214,11 +213,7 @@ app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, 
           message: err.message,
           stack: err.stack,
           requestBody: req.body,
-          type: err.constructor.name,
-          requestBody: {
-            ...req.body,
-            files: req.files?.length || 0
-        }
+          type: err.constructor.name
       });
 
       // Return error response
@@ -228,12 +223,6 @@ app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, 
               message: 'Database service unavailable. Please try again later', 
               error: 'Connection error'
           });
-      } else if (err.message.includes('duplicate') || err.message.includes('unique')) {
-        res.status(409).json({
-            success: false,
-            message: 'A record with this information already exists.',
-            error: 'Duplicate entry'
-        });
       } else {
           res.status(500).json({ 
               success: false, 
