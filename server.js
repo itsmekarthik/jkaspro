@@ -164,36 +164,28 @@ app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, 
 
       // Get file paths of uploaded images
       const imagePaths = req.files ? req.files.map(file => file.path) : [];
-      console.log('Processed image paths:', imagePaths); 
 
       // Connect to database
       connection = await connectToDatabase();
-
-      // Create database req
-      const request = pool.request();
       
-      // Add input parameters
-        request
-            .input('officerName', sql.NVarChar(100), officerName)
-            .input('zone', sql.NVarChar(50), zone)
-            .input('parliament', sql.NVarChar(50), parliament)
-            .input('monitoringDate', sql.Date, monitoringDate)
-            .input('location', sql.NVarChar(500), locationSearch)
-            .input('latitude', sql.Float, latitude)
-            .input('longitude', sql.Float, longitude)
-            .input('report', sql.NVarChar(sql.MAX), report)
-            .input('action', sql.NVarChar(sql.MAX), action)
-            .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths));
-
-        // Execute database query
-        const result = await request.query(`
-            INSERT INTO DailyWork 
-            (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
-            VALUES 
-            (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
-        `);
-
-        console.log('Database operation completed:', result);
+      // Database insertion
+      const result = await pool.request()
+          .input('officerName', sql.NVarChar(100), officerName)
+          .input('zone', sql.NVarChar(50), zone)
+          .input('parliament', sql.NVarChar(50), parliament)
+          .input('monitoringDate', sql.Date, monitoringDate)
+          .input('location', sql.NVarChar(500), locationSearch)
+          .input('latitude', sql.Float, latitude)
+          .input('longitude', sql.Float, longitude)
+          .input('report', sql.NVarChar(sql.MAX), report)
+          .input('action', sql.NVarChar(sql.MAX), action)
+          .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths))
+          .query(`
+              INSERT INTO DailyWork 
+              (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
+              VALUES 
+              (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
+          `);
 
       res.json({ 
           success: true, 
