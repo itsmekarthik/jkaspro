@@ -114,9 +114,6 @@ const config = {
 app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, res) => {
   let connection;
   try {
-
-      await poolConnect;
-
       // Log received data
       console.log('Received monitoring date:', req.body.monitoringDate);
       
