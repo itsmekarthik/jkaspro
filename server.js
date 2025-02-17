@@ -1,5 +1,5 @@
 const express = require('express');
-const sql = require('mssql');
+const mysql = require('mssql2/promise');
 const multer = require('multer');
 const path = require('path');
 const cors = require('cors');
@@ -28,6 +28,17 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, message: 'Something broke!', error: err.message });
 });
 
+// Connection pool
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
+
 // Make sure uploads directory exists
 if (!fs.existsSync('./uploads')){
   fs.mkdirSync('./uploads');
@@ -45,10 +56,6 @@ const upload = multer({
   storage: storage,
   limits: { fileSize: 10000000 } // 10MB limit
 });
-
-// Connection pool
-const pool = new sql.ConnectionPool(config);
-const poolConnect = pool.connect();
 
 // Handle pool errors
 pool.on('error', err => {
@@ -88,145 +95,71 @@ const timeout  = (seconds) => {
   };
 }
 
-// Azure SQL Database configuration
-const config = {
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  server: process.env.DB_SERVER,
-  database: process.env.DB_NAME,
-  options: {
-    encrypt: true,
-    trustServerCertificate: false,
-    connectTimeout: 30000,
-    requestTimeout: 30000,
-    pool: {
-      max: 10,
-      min: 0,
-      idleTimeoutMillis: 30000
-    }
-  },
-  authentication: {
-    type: 'default'
-  }
-};
-
 // Daily Work Form submission route
 app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, res) => {
   let connection;
   try {
-      // Log received data
-      console.log('Received monitoring date:', req.body.monitoringDate);
-      
-      // Extract and validate data
-      const officerName = String(req.body.officerName || '').trim();
-      const zone = String(req.body.zone || '').trim();
-      const parliament = String(req.body.parliament || '').trim();
-      
-      // Date handling
-      let monitoringDate = null;
-      if (req.body.monitoringDate) {
-          // Validate date format
-          const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-          if (!dateRegex.test(req.body.monitoringDate)) {
-              return res.status(400).json({
-                  success: false,
-                  message: 'Invalid date format. Please use YYYY-MM-DD format.',
-                  receivedDate: req.body.monitoringDate
-              });
-          }
-          monitoringDate = req.body.monitoringDate;
-      }
+    // Extract and validate data
+    const {
+      officerName,
+      zone,
+      parliament,
+      monitoringDate,
+      locationSearch,
+      latitude,
+      longitude,
+      report,
+      action
+    } = req.body;
 
-      const locationSearch = String(req.body.locationSearch || '').trim();
-      const latitude = req.body.latitude ? parseFloat(req.body.latitude) : null;
-      const longitude = req.body.longitude ? parseFloat(req.body.longitude) : null;
-      const report = String(req.body.report || '').trim();
-      const action = String(req.body.action || '').trim();
-
-      // Validate required fields
-      if (!officerName || !zone || !parliament || !monitoringDate || !report || !action) {
-          return res.status(400).json({
-              success: false,
-              message: 'Missing required fields',
-              fields: {
-                  officerName: !!officerName,
-                  zone: !!zone,
-                  parliament: !!parliament,
-                  monitoringDate: !!monitoringDate,
-                  report: !!report,
-                  action: !!action
-              }
-          });
-      }
-
-      // Get file paths of uploaded images
-      const imagePaths = req.files ? req.files.map(file => file.path) : [];
-
-      // Connect to database
-      connection = await connectToDatabase();
-      
-      // Database insertion
-      const result = await pool.request()
-          .input('officerName', sql.NVarChar(100), officerName)
-          .input('zone', sql.NVarChar(50), zone)
-          .input('parliament', sql.NVarChar(50), parliament)
-          .input('monitoringDate', sql.Date, monitoringDate)
-          .input('location', sql.NVarChar(500), locationSearch)
-          .input('latitude', sql.Float, latitude)
-          .input('longitude', sql.Float, longitude)
-          .input('report', sql.NVarChar(sql.MAX), report)
-          .input('action', sql.NVarChar(sql.MAX), action)
-          .input('images', sql.NVarChar(sql.MAX), JSON.stringify(imagePaths))
-          .query(`
-              INSERT INTO DailyWork 
-              (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
-              VALUES 
-              (@officerName, @zone, @parliament, @monitoringDate, @location, @latitude, @longitude, @report, @action, @images)
-          `);
-
-      res.json({ 
-          success: true, 
-          message: 'Daily work report submitted successfully',
-          data: {
-              officerName,
-              zone,
-              parliament,
-              monitoringDate,
-              locationSearch,
-              latitude,
-              longitude
-          }
+    // Validate required fields
+    if (!officerName || !zone || !parliament || !monitoringDate || !report || !action) {
+      return res.status(400).json({
+        success: false,
+        message: 'Missing required fields'
       });
+    }
+
+    // Get file paths of uploaded images
+    const imagePaths = req.files ? req.files.map(file => file.path) : [];
+
+    // Get connection from pool
+    connection = await pool.getConnection();
+
+    // Insert into database
+    const [result] = await connection.execute(
+      `INSERT INTO DailyWork 
+       (OfficerName, Zone, Parliament, MonitoringDate, Location, Latitude, Longitude, Report, Action, Images)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        officerName,
+        zone,
+        parliament,
+        monitoringDate,
+        locationSearch,
+        latitude,
+        longitude,
+        report,
+        action,
+        JSON.stringify(imagePaths)
+      ]
+    );
+
+    res.json({
+      success: true,
+      message: 'Daily work report submitted successfully',
+      data: { officerName, zone, parliament, monitoringDate, locationSearch, latitude, longitude }
+    });
   } catch (err) {
-      console.error('Detailed error:', {
-          message: err.message,
-          stack: err.stack,
-          requestBody: req.body,
-          type: err.constructor.name
-      });
-
-      // Return error response
-      if (err.message,includes('connect')) {
-          res.status(503).json({ 
-              success: false, 
-              message: 'Database service unavailable. Please try again later', 
-              error: 'Connection error'
-          });
-      } else {
-          res.status(500).json({ 
-              success: false, 
-              message: 'Error submitting report', 
-              error: err.message,
-              stack: err.stack
-          });
-      }
+    console.error('Error:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Error submitting report',
+      error: err.message
+    });
   } finally {
     if (connection) {
-      try {
-        await connection.close();
-      } catch (err) {
-        console.error('Error closing connection', err);
-      }
+      connection.release();
     }
   }
 });
