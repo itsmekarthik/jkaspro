@@ -475,7 +475,7 @@
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
 
-            const response = await fetch('http://localhost:8080/api/daily-work', {
+            const response = await fetch('https://jkas-webapp.azurewebsites.net/api/daily-work', {
                 method: 'POST',
                 body: formData,
                 signal: controller.signal
