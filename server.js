@@ -28,6 +28,28 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, message: 'Something broke!', error: err.message });
 });
 
+// Azure SQL Database configuration
+const config = {
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  server: process.env.DB_SERVER,
+  database: process.env.DB_NAME,
+  options: {
+    encrypt: true,
+    trustServerCertificate: false,
+    connectTimeout: 30000,
+    requestTimeout: 30000,
+    pool: {
+      max: 10,
+      min: 0,
+      idleTimeoutMillis: 30000
+    }
+  },
+  authentication: {
+    type: 'default'
+  }
+};
+
 // Make sure uploads directory exists
 if (!fs.existsSync('./uploads')){
   fs.mkdirSync('./uploads');
@@ -87,29 +109,6 @@ const timeout  = (seconds) => {
     next();
   };
 }
-
-// Azure SQL Database configuration
-const config = {
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  server: process.env.DB_SERVER,
-  database: process.env.DB_NAME,
-  options: {
-    encrypt: true,
-    trustServerCertificate: false,
-    connectTimeout: 30000,
-    requestTimeout: 30000,
-    pool: {
-      max: 10,
-      min: 0,
-      idleTimeoutMillis: 30000
-    }
-  },
-  authentication: {
-    type: 'default'
-  }
-};
-
 // Daily Work Form submission route
 app.post('/api/daily-work', timeout(25), upload.array('images', 9), async (req, res) => {
   let connection;
