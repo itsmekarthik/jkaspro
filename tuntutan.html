@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Kewangan - Tuntutan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        h2 {
+            color: #34495e;
+            margin: 20px 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .dropdown-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .dropdown {
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+        }
+
+        .dropdown label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .dropdown select {
+            padding: 10px;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        .dropdown select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .chart-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .number {
+            text-align: right;
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background-color: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .success {
+            background-color: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+    <!-- Include jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <!-- Include Chart.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Include SheetJS for Excel reading -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Modul Kewangan - Tuntutan</h1>
+        
+        <!-- File Upload Section -->
+        <div class="dropdown-container">
+            <div class="dropdown">
+                <label for="excel-file">Upload Excel File</label>
+                <input type="file" id="excel-file" accept=".xlsx,.xls" style="padding: 10px; border: 2px solid #bdc3c7; border-radius: 5px;">
+            </div>
+            <button id="load-data" style="margin-top: 25px;">Load Data</button>
+        </div>
+        
+        <div id="status-message"></div>
+        
+        <!-- Dropdowns -->
+        <div class="dropdown-container">
+            <div class="dropdown">
+                <label for="perkhidmatan">Perkhidmatan</label>
+                <select id="perkhidmatan">
+                    <option value="All">All</option>
+                </select>
+            </div>
+            
+            <div class="dropdown">
+                <label for="parlimen">Parlimen</label>
+                <select id="parlimen">
+                    <option value="">All</option>
+                </select>
+            </div>
+            
+            <div class="dropdown">
+                <label for="tahun">Tahun</label>
+                <select id="tahun"></select>
+            </div>
+        </div>
+        
+        <!-- Chart Section -->
+        <div class="chart-section">
+            <h2>Analisis Data Tuntutan</h2>
+            <div class="chart-controls">
+                <div class="dropdown">
+                    <label for="chart-view">Lihat Mengikut</label>
+                    <select id="chart-view">
+                        <option value="parlimen">Parlimen</option>
+                        <option value="perkhidmatan">Jenis Aktiviti Kerja</option>
+                    </select>
+                </div>
+                
+                <div class="dropdown">
+                    <label for="chart-month">Bulan</label>
+                    <select id="chart-month">
+                        <option value="1">Januari</option>
+                        <option value="2">Februari</option>
+                        <option value="3">Mac</option>
+                        <option value="4">April</option>
+                        <option value="5">Mei</option>
+                        <option value="6">Jun</option>
+                        <option value="7">Julai</option>
+                        <option value="8">Ogos</option>
+                        <option value="9">September</option>
+                        <option value="10">Oktober</option>
+                        <option value="11">November</option>
+                        <option value="12">Disember</option>
+                    </select>
+                </div>
+                
+                <div class="dropdown">
+                    <label for="chart-year">Tahun</label>
+                    <select id="chart-year"></select>
+                </div>
+                
+                <button id="update-chart">Kemaskini Carta</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="data-chart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Table -->
+        <div class="table-container">
+            <h2>Perkhidmatan STANDARD</h2>
+            <table id="tuntutan-table">
+                <thead>
+                    <tr>
+                        <th>Butir-Butir</th>
+                        <th>Jenis Aktiviti Kerja</th>
+                        <th>Frekuensi/ Bulan</th>
+                        <th>Inventori / Luas (m/ m²)</th>
+                        <th>Unit Ukuran</th>
+                        <th>Kadar harga P/Bulan RM</th>
+                        <th>Jumlah [Kadar Harga x Frekuensi x luas /12 Bln] RM</th>
+                        <th>Jumlah Keseluruhan Bulan Semasa RM</th>
+                        <th>PARLIMEN</th>
+                        <th>CATATAN</th>
+                        <th>Tuntut</th>
+                    </tr>
+                </thead>
+                <tbody id="tuntutan-body">
+                    <!-- Table rows will be populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Generate Button -->
+        <div class="button-container">
+            <button id="generate-pdf">Jana Laporan PDF</button>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables
+        let tableData = [];
+        let originalExcelData = [];
+        let dataChart = null;
+
+        // Wait for the DOM to fully load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wait for all libraries to load
+            waitForLibraries().then(() => {
+                initializeApp();
+            }).catch(error => {
+                console.error('Error loading libraries:', error);
+                showMessage('Error loading required libraries. Please refresh the page.', 'error');
+            });
+        });
+
+        function waitForLibraries() {
+            return new Promise((resolve, reject) => {
+                let attempts = 0;
+                const maxAttempts = 50; // 5 seconds max wait
+                
+                const checkLibraries = () => {
+                    attempts++;
+                    
+                    if (typeof Chart !== 'undefined' && typeof XLSX !== 'undefined') {
+                        resolve();
+                    } else if (attempts >= maxAttempts) {
+                        reject(new Error('Libraries failed to load'));
+                    } else {
+                        setTimeout(checkLibraries, 100);
+                    }
+                };
+                
+                checkLibraries();
+            });
+        }
+
+        function initializeApp() {
+            // Populate the year dropdown (2025 to 1990)
+            const tahunSelect = document.getElementById('tahun');
+            for (let year = 2025; year >= 1990; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                tahunSelect.appendChild(option);
+            }
+            
+            // Populate the chart year dropdown
+            const chartYearSelect = document.getElementById('chart-year');
+            for (let year = 2025; year >= 2020; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                chartYearSelect.appendChild(option);
+            }
+            
+            // Set current month as default
+            const currentDate = new Date();
+            document.getElementById('chart-month').value = currentDate.getMonth() + 1;
+
+            // Add event listeners
+            document.getElementById('load-data').addEventListener('click', loadExcelData);
+            document.getElementById('perkhidmatan').addEventListener('change', filterTable);
+            document.getElementById('parlimen').addEventListener('change', filterTable);
+            document.getElementById('chart-view').addEventListener('change', updateChart);
+            document.getElementById('update-chart').addEventListener('click', updateChart);
+            document.getElementById('generate-pdf').addEventListener('click', generatePDF);
+
+            // Try to load default data from uploaded file
+            tryLoadDefaultData();
+        }
+
+        async function tryLoadDefaultData() {
+            try {
+                if (typeof XLSX === 'undefined') {
+                    console.log('XLSX library not yet loaded');
+                    return;
+                }
+                
+                // Try to read the uploaded Excel file
+                const response = await window.fs.readFile('INVENTORI PEMBERISHAN DBKL.xlsx');
+                const workbook = XLSX.read(response);
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                
+                processExcelData(jsonData);
+                showMessage('Data loaded successfully from Excel file!', 'success');
+            } catch (error) {
+                console.log('No default Excel file found, using manual upload');
+                showMessage('Please upload an Excel file to load data', 'error');
+            }
+        }
+
+        function loadExcelData() {
+            const fileInput = document.getElementById('excel-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('Please select an Excel file first', 'error');
+                return;
+            }
+
+            showMessage('Loading data...', 'loading');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (typeof XLSX === 'undefined') {
+                        throw new Error('XLSX library not loaded');
+                    }
+                    
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Get the first worksheet
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convert to JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    if (jsonData.length === 0) {
+                        showMessage('No data found in Excel file', 'error');
+                        return;
+                    }
+
+                    processExcelData(jsonData);
+                    showMessage(`Successfully loaded ${jsonData.length} records from Excel file!`, 'success');
+                    
+                } catch (error) {
+                    console.error('Error reading Excel file:', error);
+                    showMessage('Error reading Excel file: ' + error.message, 'error');
+                }
+            };
+            
+            reader.onerror = function() {
+                showMessage('Error reading file', 'error');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processExcelData(jsonData) {
+            originalExcelData = jsonData;
+            
+            // Map Excel columns to our data structure
+            // You may need to adjust these column mappings based on your actual Excel structure
+            tableData = jsonData.map((row, index) => {
+                // Try to identify columns by common patterns or headers
+                const keys = Object.keys(row);
+                
+                return {
+                    id: index + 1,
+                    butir: getValueByPattern(row, ['butir', 'description', 'deskripsi', 'penerangan']) || '',
+                    jenisAktiviti: getValueByPattern(row, ['jenis', 'aktiviti', 'activity', 'type', 'kerja']) || '',
+                    frekuensi: parseFloat(getValueByPattern(row, ['frekuensi', 'frequency', 'freq'])) || 0,
+                    inventori: parseFloat(getValueByPattern(row, ['inventori', 'luas', 'area', 'size'])) || 0,
+                    unitUkuran: getValueByPattern(row, ['unit', 'ukuran', 'measurement']) || '',
+                    kadarHarga: parseFloat(getValueByPattern(row, ['kadar', 'harga', 'price', 'rate'])) || 0,
+                    jumlah: parseFloat(getValueByPattern(row, ['jumlah', 'total', 'amount'])) || 0,
+                    jumlahKeseluruhan: getValueByPattern(row, ['keseluruhan', 'overall']) || '',
+                    parlimen: getValueByPattern(row, ['parlimen', 'parliament', 'constituency']) || '',
+                    catatan: getValueByPattern(row, ['catatan', 'note', 'remark', 'comment']) || '',
+                    checked: false
+                };
+            });
+
+            // Calculate jumlah if not provided
+            tableData.forEach(item => {
+                if (!item.jumlah && item.kadarHarga && item.frekuensi && item.inventori) {
+                    item.jumlah = (item.kadarHarga * item.frekuensi * item.inventori) / 12;
+                }
+            });
+
+            // Update dropdowns with unique values from data
+            updateDropdowns();
+            
+            // Render the table
+            renderTable(tableData);
+            
+            // Initialize the chart
+            createChart();
+        }
+
+        function getValueByPattern(row, patterns) {
+            const keys = Object.keys(row);
+            
+            for (const pattern of patterns) {
+                // Look for exact match first
+                const exactMatch = keys.find(key => key.toLowerCase() === pattern.toLowerCase());
+                if (exactMatch && row[exactMatch] != null) {
+                    return row[exactMatch];
+                }
+                
+                // Look for partial match
+                const partialMatch = keys.find(key => 
+                    key.toLowerCase().includes(pattern.toLowerCase()) ||
+                    pattern.toLowerCase().includes(key.toLowerCase())
+                );
+                if (partialMatch && row[partialMatch] != null) {
+                    return row[partialMatch];
+                }
+            }
+            
+            return null;
+        }
+
+        function updateDropdowns() {
+            // Update Perkhidmatan dropdown
+            const perkhidmatanSet = new Set();
+            const parlimenSet = new Set();
+            
+            tableData.forEach(item => {
+                if (item.jenisAktiviti) perkhidmatanSet.add(item.jenisAktiviti);
+                if (item.parlimen) parlimenSet.add(item.parlimen);
+            });
+
+            const perkhidmatanSelect = document.getElementById('perkhidmatan');
+            perkhidmatanSelect.innerHTML = '<option value="All">All</option>';
+            Array.from(perkhidmatanSet).sort().forEach(service => {
+                const option = document.createElement('option');
+                option.value = service;
+                option.textContent = service;
+                perkhidmatanSelect.appendChild(option);
+            });
+
+            const parlimenSelect = document.getElementById('parlimen');
+            parlimenSelect.innerHTML = '<option value="">All</option>';
+            Array.from(parlimenSet).sort().forEach(parliament => {
+                const option = document.createElement('option');
+                option.value = parliament;
+                option.textContent = parliament;
+                parlimenSelect.appendChild(option);
+            });
+        }
+
+        function renderTable(data) {
+            const tableBody = document.getElementById('tuntutan-body');
+            tableBody.innerHTML = '';
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${item.butir}</td>
+                    <td>${item.jenisAktiviti}</td>
+                    <td class="center">${item.frekuensi}</td>
+                    <td class="number">${item.inventori.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="center">${item.unitUkuran}</td>
+                    <td class="number">${item.kadarHarga.toFixed(4)}</td>
+                    <td class="number">${item.jumlah.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="number">${item.jumlahKeseluruhan}</td>
+                    <td>${item.parlimen}</td>
+                    <td>${item.catatan}</td>
+                    <td class="center">
+                        <input type="checkbox" data-id="${item.id}" ${item.checked ? 'checked' : ''}>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+
+            // Add event listeners to checkboxes
+            document.querySelectorAll('#tuntutan-body input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const item = tableData.find(item => item.id === id);
+                    if (item) {
+                        item.checked = this.checked;
+                    }
+                });
+            });
+        }
+
+        function filterTable() {
+            const selectedPerkhidmatan = document.getElementById('perkhidmatan').value;
+            const selectedParlimen = document.getElementById('parlimen').value;
+
+            const filteredData = tableData.filter(item => {
+                const perkhidmatanMatch = selectedPerkhidmatan === 'All' || item.jenisAktiviti.includes(selectedPerkhidmatan);
+                const parlimenMatch = !selectedParlimen || item.parlimen === selectedParlimen;
+                return perkhidmatanMatch && parlimenMatch;
+            });
+
+            renderTable(filteredData);
+        }
+
+        function createChart() {
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js library not loaded');
+                showMessage('Chart library not loaded. Please refresh the page.', 'error');
+                return;
+            }
+            
+            const ctx = document.getElementById('data-chart').getContext('2d');
+            updateChartData('parlimen');
+        }
+
+        function updateChart() {
+            const selectedView = document.getElementById('chart-view').value;
+            updateChartData(selectedView);
+        }
+        
+        function updateChartData(view) {
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js library not loaded');
+                showMessage('Chart library not loaded. Please refresh the page.', 'error');
+                return;
+            }
+            
+            if (tableData.length === 0) {
+                showMessage('No data available for chart. Please load Excel data first.', 'error');
+                return;
+            }
+
+            const month = document.getElementById('chart-month').value;
+            const year = document.getElementById('chart-year').value;
+            const ctx = document.getElementById('data-chart').getContext('2d');
+            
+            const monthName = getMonthName(month);
+            
+            let chartData;
+            let chartTitle;
+            
+            if (view === 'parlimen') {
+                chartData = prepareDataByParlimen(month, year);
+                chartTitle = `Jumlah Tuntutan Mengikut Parlimen - ${monthName} ${year}`;
+            } else {
+                chartData = prepareDataByPerkhidmatan(month, year);
+                chartTitle = `Jumlah Tuntutan Mengikut Jenis Aktiviti - ${monthName} ${year}`;
+            }
+            
+            // Destroy the previous chart if it exists
+            if (dataChart) {
+                dataChart.destroy();
+            }
+            
+            // Create a new chart with error handling
+            try {
+                dataChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'Jumlah (RM)',
+                            data: chartData.values,
+                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Jumlah (RM)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: view === 'parlimen' ? 'Parlimen' : 'Jenis Aktiviti'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: chartTitle
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Jumlah: RM ${context.raw.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                showMessage('Chart updated successfully!', 'success');
+            } catch (error) {
+                console.error('Error creating chart:', error);
+                showMessage('Error creating chart: ' + error.message, 'error');
+            }
+        }
+        
+        function prepareDataByParlimen(month, year) {
+            const parlimenGroups = {};
+            
+            tableData.forEach(item => {
+                if (!parlimenGroups[item.parlimen]) {
+                    parlimenGroups[item.parlimen] = 0;
+                }
+                parlimenGroups[item.parlimen] += item.jumlah;
+            });
+            
+            const labels = Object.keys(parlimenGroups).filter(key => key);
+            const values = labels.map(label => parlimenGroups[label]);
+            
+            return { labels, values };
+        }
+        
+        function prepareDataByPerkhidmatan(month, year) {
+            const aktivityGroups = {};
+            
+            tableData.forEach(item => {
+                if (!aktivityGroups[item.jenisAktiviti]) {
+                    aktivityGroups[item.jenisAktiviti] = 0;
+                }
+                aktivityGroups[item.jenisAktiviti] += item.jumlah;
+            });
+            
+            const labels = Object.keys(aktivityGroups).filter(key => key);
+            const values = labels.map(label => aktivityGroups[label]);
+            
+            return { labels, values };
+        }
+
+        function getMonthName(monthNumber) {
+            const months = [
+                'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+                'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+            ];
+            return months[parseInt(monthNumber) - 1];
+        }
+
+        function generatePDF() {
+            if (tableData.length === 0) {
+                showMessage('No data available for PDF generation. Please load Excel data first.', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(16);
+            doc.text('Laporan Tuntutan Perkhidmatan STANDARD', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Tarikh: ${new Date().toLocaleDateString('ms-MY')}`, 14, 30);
+            doc.text(`Tahun: ${document.getElementById('tahun').value}`, 14, 38);
+            doc.text(`Perkhidmatan: ${document.getElementById('perkhidmatan').value}`, 14, 46);
+            doc.text(`Parlimen: ${document.getElementById('parlimen').value || 'Semua'}`, 14, 54);
+            
+            const claimedReceipts = tableData.filter(item => item.checked);
+            
+            if (claimedReceipts.length > 0) {
+                doc.setFont('helvetica', 'bold');
+                doc.text('Resit Yang Dituntut', 14, 65);
+                doc.setFont('helvetica', 'normal');
+                
+                const claimedTableData = claimedReceipts.map(item => [
+                    item.butir,
+                    item.jenisAktiviti,
+                    item.frekuensi,
+                    item.inventori.toFixed(2),
+                    item.unitUkuran,
+                    item.kadarHarga.toFixed(4),
+                    item.jumlah.toFixed(2),
+                    item.parlimen,
+                    item.catatan,
+                    'Claimed'
+                ]);
+                
+                doc.autoTable({
+                    startY: 70,
+                    head: [['Butir-Butir', 'Jenis Aktiviti', 'Frekuensi', 'Inventori', 'Unit', 'Kadar (RM)', 'Jumlah (RM)', 'Parlimen', 'Catatan', 'Status']],
+                    body: claimedTableData,
+                    styles: { fontSize: 8, cellPadding: 1 },
+                    columnStyles: { 0: { cellWidth: 40 } }
+                });
+            }
+            
+            const unclaimedReceipts = tableData.filter(item => !item.checked);
+            
+            if (unclaimedReceipts.length > 0) {
+                const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) || 70;
+                
+                doc.setLineWidth(0.5);
+                doc.line(14, finalY + 10, 196, finalY + 10);
+                
+                doc.setFont('helvetica', 'bold');
+                doc.text('Resit Yang Belum Dituntut', 14, finalY + 20);
+                doc.setFont('helvetica', 'normal');
+                
+                const unclaimedTableData = unclaimedReceipts.map(item => [
+                    item.butir,
+                    item.jenisAktiviti,
+                    item.frekuensi,
+                    item.inventori.toFixed(2),
+                    item.unitUkuran,
+                    item.kadarHarga.toFixed(4),
+                    item.jumlah.toFixed(2),
+                    item.parlimen,
+                    item.catatan,
+                    'Unclaimed'
+                ]);
+                
+                doc.autoTable({
+                    startY: finalY + 25,
+                    head: [['Butir-Butir', 'Jenis Aktiviti', 'Frekuensi', 'Inventori', 'Unit', 'Kadar (RM)', 'Jumlah (RM)', 'Parlimen', 'Catatan', 'Status']],
+                    body: unclaimedTableData,
+                    styles: { fontSize: 8, cellPadding: 1 },
+                    columnStyles: { 0: { cellWidth: 40 } }
+                });
+            }
+            
+            // Add summary statistics
+            const totalAmount = tableData.reduce((sum, item) => sum + item.jumlah, 0);
+            const claimedAmount = claimedReceipts.reduce((sum, item) => sum + item.jumlah, 0);
+            const unclaimedAmount = totalAmount - claimedAmount;
+            
+            const summaryY = (doc.lastAutoTable && doc.lastAutoTable.finalY) || 70;
+            
+            doc.setLineWidth(0.5);
+            doc.line(14, summaryY + 10, 196, summaryY + 10);
+            
+            doc.setFont('helvetica', 'bold');
+            doc.text('Ringkasan', 14, summaryY + 20);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Jumlah Keseluruhan: RM ${totalAmount.toFixed(2)}`, 14, summaryY + 30);
+            doc.text(`Jumlah Dituntut: RM ${claimedAmount.toFixed(2)}`, 14, summaryY + 38);
+            doc.text(`Jumlah Belum Dituntut: RM ${unclaimedAmount.toFixed(2)}`, 14, summaryY + 46);
+            
+            // Add footer with page numbers
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.text(`Muka ${i} daripada ${pageCount}`, 196, 287, { align: 'right' });
+            }
+            
+            doc.save('tuntutan_report.pdf');
+            showMessage('PDF report generated successfully!', 'success');
+        }
+
+        function showMessage(message, type) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    statusDiv.innerHTML = '';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
